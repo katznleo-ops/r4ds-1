@@ -1,0 +1,92 @@
+---
+title: "Analyzing Music Data"
+author: "Leo Katz"
+format: html
+execute:
+    echo: false
+---
+
+```{r}
+#| message: false
+#| cache: true
+library(tidyverse)
+
+# Load the dataset
+data("billboard")
+
+# 1. Reshape the dataset from wide to long format
+billboard_long <- billboard %>%
+  pivot_longer(
+    cols = starts_with("wk"),
+    names_to = "week",
+    names_prefix = "wk",
+    names_transform = list(week = as.integer),
+    values_to = "rank",
+    values_drop_na = TRUE
+  )
+
+# 2. Filter data to include ONLY songs that reached the Top 10 at some point
+top_10_songs <- billboard_long %>%
+  group_by(artist, track) %>%
+  filter(min(rank) <= 10) %>%
+  ungroup()
+
+# 3. Tag the three notable songs using Creed - Higher for the longest run
+highlight_songs <- top_10_songs %>%
+  mutate(
+    highlight = case_when(
+      artist == "Destiny's Child" & track == "Say My Name" ~ "Fastest to #1: Destiny's Child - Say My Name",
+      artist == "Lonestar" & track == "Amazed"            ~ "Slowest to #1: Lonestar - Amazed",
+      artist == "Creed" & track == "Higher"               ~ "Longest Chart Run (Top 10): Creed - Higher",
+      TRUE ~ "Other Top 10 Songs"
+    )
+  )
+
+# 4. Separate layers to put the colored highlights on top of the gray background
+background_data <- highlight_songs %>% filter(highlight == "Other Top 10 Songs")
+foreground_data <- highlight_songs %>% filter(highlight != "Other Top 10 Songs")
+
+# 5. Build the final plot
+ggplot() +
+  # Background top-10 tracks in light gray
+  geom_line(
+    data = background_data, 
+    aes(x = week, y = rank, group = interaction(artist, track), color = highlight), 
+    alpha = 0.5, linewidth = 0.5
+  ) +
+  # Foreground highlighted tracks in bold colors
+  geom_line(
+    data = foreground_data, 
+    aes(x = week, y = rank, group = highlight, color = highlight), 
+    linewidth = 1.1
+  ) +
+  # Reverse Y-axis so Rank 1 is at the top
+  scale_y_reverse(breaks = c(1, 10, 25, 50, 75, 100)) +
+  # Custom color scale matching your upload sequence
+  scale_color_manual(
+    name = NULL, 
+    values = c(
+      "Fastest to #1: Destiny's Child - Say My Name" = "#F8766D", # Coral Red
+      "Slowest to #1: Lonestar - Amazed"            = "#00BA38", # Vibrant Green
+      "Longest Chart Run (Top 10): Creed - Higher"   = "#619CFF", # Sky Blue
+      "Other Top 10 Songs"                           = "lightgray"
+    ),
+    breaks = c(
+      "Fastest to #1: Destiny's Child - Say My Name",
+      "Slowest to #1: Lonestar - Amazed",
+      "Longest Chart Run (Top 10): Creed - Higher"
+    )
+  ) +
+  labs(
+    x = "week",
+    y = "rank"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    legend.direction = "vertical",
+    legend.box = "vertical",
+    panel.grid.minor = element_blank()
+  )
+```
+
