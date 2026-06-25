@@ -40,6 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="analysis_files/libs/bootstrap/bootstrap-47a6f90f654540fc165cc8e168d9da10.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
 
+<link rel="stylesheet" href="styles.css">
 </head>
 
 <body class="fullcontent quarto-light">
@@ -73,6 +74,13 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>This report presents an exploratory data analysis of music trends, focusing on Billboard chart trajectories and global geographic patterns in a dataset of 10,000 tracks. We examine the distribution of song release years, identify top artists, and map artist coordinates across multiple characteristics.</p>
+</section>
+<section id="billboard-chart-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="billboard-chart-analysis">Billboard Chart Analysis</h2>
+<p>We trace the weekly rank trajectories of songs that reached the Billboard Top 10, highlighting Destiny’s Child (fastest rise to #1), Lonestar (slowest rise to #1), and Creed (longest Top 10 run).</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -82,6 +90,154 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
+</section>
+<section id="music-dataset-exploration" class="level2">
+<h2 class="anchored" data-anchor-id="music-dataset-exploration">Music Dataset Exploration</h2>
+<p>This section explores track release patterns over time and ranks the top 10 artists in the dataset by their familiarity and current popularity (“hotness”) scores.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="analysis_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Top 10 Artists by Familiarity and Hotness</caption>
+<colgroup>
+<col style="width: 36%">
+<col style="width: 12%">
+<col style="width: 40%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Artist (Familiarity)</th>
+<th style="text-align: right;">Familiarity</th>
+<th style="text-align: left;">Artist (Hotness)</th>
+<th style="text-align: right;">Hotness</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Akon</td>
+<td style="text-align: right;">1.0000000</td>
+<td style="text-align: left;">Kanye West</td>
+<td style="text-align: right;">1.0825026</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Lil Wayne</td>
+<td style="text-align: right;">0.9899386</td>
+<td style="text-align: left;">Kanye West / Adam Levine</td>
+<td style="text-align: right;">1.0825026</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Paramore</td>
+<td style="text-align: right;">0.9514878</td>
+<td style="text-align: left;">Kanye West / Lupe Fiasco</td>
+<td style="text-align: right;">1.0825026</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Britney Spears</td>
+<td style="text-align: right;">0.9473275</td>
+<td style="text-align: left;">Kanye West / Consequence / Cam’Ron</td>
+<td style="text-align: right;">1.0825026</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bob Sinclar</td>
+<td style="text-align: right;">0.9473275</td>
+<td style="text-align: left;">Daft Punk</td>
+<td style="text-align: right;">1.0212556</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Avril Lavigne</td>
+<td style="text-align: right;">0.9418965</td>
+<td style="text-align: left;">Black Eyed Peas</td>
+<td style="text-align: right;">1.0059420</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Lady GaGa</td>
+<td style="text-align: right;">0.9392272</td>
+<td style="text-align: left;">Black Eyed Peas / Les Nubians / Mos Def</td>
+<td style="text-align: right;">1.0059420</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fall Out Boy</td>
+<td style="text-align: right;">0.9379648</td>
+<td style="text-align: left;">Black Eyed Peas / Terry Dexter</td>
+<td style="text-align: right;">1.0059420</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mariah Carey</td>
+<td style="text-align: right;">0.9349353</td>
+<td style="text-align: left;">Taylor Swift</td>
+<td style="text-align: right;">0.9224124</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mariah Carey Featuring Da Brat &amp; JD</td>
+<td style="text-align: right;">0.9349353</td>
+<td style="text-align: left;">Coldplay</td>
+<td style="text-align: right;">0.9160532</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Note that geographic visualization is limited by coordinate availability. Out of the 3,888 unique artists, only 1,412 (36.3%) have usable coordinates, while the remaining 2,476 (63.7%) are excluded due to placeholder coordinates of (0, 0).</p>
+</section>
+<section id="map-1-artist-familiarity-map" class="level2">
+<h2 class="anchored" data-anchor-id="map-1-artist-familiarity-map">Map 1: Artist Familiarity Map</h2>
+<p>This map plots artist locations with colors representing their familiarity score, showing how well-known they are to the public (ranging from blue for low to yellow for high).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="analysis_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="map-2-artist-hotness-map" class="level2">
+<h2 class="anchored" data-anchor-id="map-2-artist-hotness-map">Map 2: Artist Hotness Map</h2>
+<p>This map displays artist locations colored by their hotness score, highlighting current popularity and active trends at the time of data collection.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="analysis_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="map-3-artist-genre-map" class="level2">
+<h2 class="anchored" data-anchor-id="map-3-artist-genre-map">Map 3: Artist Genre Map</h2>
+<p>This map displays the geographic distribution of artists grouped by their primary musical genre (rock, pop, blues, jazz, or metal), highlighting regional concentrations.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="analysis_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="map-4-artist-release-year-map" class="level2">
+<h2 class="anchored" data-anchor-id="map-4-artist-release-year-map">Map 4: Artist Release Year Map</h2>
+<p>This map colors artist locations by their song release year (excluding year 0), illustrating the historical timeline and expansion of geographic data representation.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="analysis_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
 
 </main>
 <!-- /main column -->

@@ -1,10 +1,20 @@
 ---
 title: "Analyzing Music Data"
 author: "Leo Katz"
-format: html
+format:
+  html:
+    css: styles.css
 execute:
     echo: false
 ---
+
+## Introduction
+
+This report presents an exploratory data analysis of music trends, focusing on Billboard chart trajectories and global geographic patterns in a dataset of 10,000 tracks. We examine the distribution of song release years, identify top artists, and map artist coordinates across multiple characteristics.
+
+## Billboard Chart Analysis
+
+We trace the weekly rank trajectories of songs that reached the Billboard Top 10, highlighting Destiny's Child (fastest rise to #1), Lonestar (slowest rise to #1), and Creed (longest Top 10 run).
 
 ```{r}
 #| message: false
@@ -89,4 +99,267 @@ ggplot() +
     panel.grid.minor = element_blank()
   )
 ```
+
+## Music Dataset Exploration
+
+This section explores track release patterns over time and ranks the top 10 artists in the dataset by their familiarity and current popularity ("hotness") scores.
+
+```{r}
+#| message: false
+library(dplyr)
+library(ggplot2)
+library(knitr)
+
+music <- readr::read_csv("data/music.csv", show_col_types = FALSE)
+
+# 1. Histogram of song years (filtering out song.year == 0)
+music_filtered <- music %>% 
+  filter(song.year != 0)
+
+num_songs <- nrow(music_filtered)
+
+p_year <- ggplot(music_filtered, aes(x = song.year)) +
+  geom_bar(fill = "#4f46e5", alpha = 0.8) +
+  labs(
+    title = "Distribution of Song Release Years",
+    subtitle = paste("Based on", format(num_songs, big.mark = ","), "songs (excluding year 0)"),
+    x = "Year of Release",
+    y = "Number of Songs"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 14, margin = margin(b = 5)),
+    plot.subtitle = element_text(color = "gray40", size = 11, margin = margin(b = 15)),
+    panel.grid.minor = element_blank()
+  )
+
+print(p_year)
+
+# 2. Table showing the top 10 artists in terms of artist.familiarity and artist.hotttnesss
+top_fam <- music %>% 
+  distinct(artist.name, artist.familiarity) %>% 
+  arrange(desc(artist.familiarity)) %>% 
+  head(10) %>% 
+  rename(Artist = artist.name, Familiarity = artist.familiarity)
+
+top_hot <- music %>% 
+  distinct(artist.name, artist.hotttnesss) %>% 
+  arrange(desc(artist.hotttnesss)) %>% 
+  head(10) %>% 
+  rename(Artist = artist.name, Hotness = artist.hotttnesss)
+
+top_10_table <- bind_cols(top_fam, top_hot)
+colnames(top_10_table) <- c("Artist (Familiarity)", "Familiarity", "Artist (Hotness)", "Hotness")
+
+kable(top_10_table, caption = "Top 10 Artists by Familiarity and Hotness")
+```
+
+Note that geographic visualization is limited by coordinate availability. Out of the 3,888 unique artists, only 1,412 (36.3%) have usable coordinates, while the remaining 2,476 (63.7%) are excluded due to placeholder coordinates of (0, 0).
+
+## Map 1: Artist Familiarity Map
+
+This map plots artist locations with colors representing their familiarity score, showing how well-known they are to the public (ranging from blue for low to yellow for high).
+
+```{r}
+#| message: false
+library(dplyr)
+library(ggplot2)
+library(maps)
+
+world_map <- map_data("world")
+
+artist_coords_fam <- music %>%
+  filter(artist.latitude != 0 | artist.longitude != 0) %>%
+  filter(artist.familiarity > 0) %>%
+  distinct(artist.name, artist.latitude, artist.longitude, artist.familiarity)
+
+ggplot() +
+  geom_polygon(
+    data = world_map, 
+    aes(x = long, y = lat, group = group), 
+    fill = "#e5e7eb", 
+    color = "#ffffff", 
+    linewidth = 0.1
+  ) +
+  geom_point(
+    data = artist_coords_fam, 
+    aes(x = artist.longitude, y = artist.latitude, color = artist.familiarity), 
+    alpha = 0.6, 
+    size = 1.2
+  ) +
+  scale_color_viridis_c(option = "plasma", name = "Familiarity") +
+  coord_quickmap() +
+  labs(
+    title = "Artist Geographic Distribution and Familiarity",
+    subtitle = "Locations of artists with usable coordinates colored by their familiarity score (excluding familiarity <= 0)",
+    x = "Longitude",
+    y = "Latitude"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.background = element_rect(fill = "#f8fafc", color = NA),
+    plot.title = element_text(face = "bold", size = 14, margin = margin(b = 5)),
+    plot.subtitle = element_text(color = "gray40", size = 10, margin = margin(b = 15)),
+    legend.position = "bottom"
+  )
+```
+
+## Map 2: Artist Hotness Map
+
+This map displays artist locations colored by their hotness score, highlighting current popularity and active trends at the time of data collection.
+
+```{r}
+#| message: false
+library(dplyr)
+library(ggplot2)
+library(maps)
+
+artist_coords_hot <- music %>%
+  filter(artist.latitude != 0 | artist.longitude != 0) %>%
+  filter(artist.hotttnesss > 0) %>%
+  distinct(artist.name, artist.latitude, artist.longitude, artist.hotttnesss)
+
+ggplot() +
+  geom_polygon(
+    data = world_map, 
+    aes(x = long, y = lat, group = group), 
+    fill = "#e5e7eb", 
+    color = "#ffffff", 
+    linewidth = 0.1
+  ) +
+  geom_point(
+    data = artist_coords_hot, 
+    aes(x = artist.longitude, y = artist.latitude, color = artist.hotttnesss), 
+    alpha = 0.6, 
+    size = 1.2
+  ) +
+  scale_color_viridis_c(option = "plasma", name = "Hotness") +
+  coord_quickmap() +
+  labs(
+    title = "Artist Geographic Distribution and Hotness",
+    subtitle = "Locations of artists with usable coordinates colored by their hotness score (excluding hotness <= 0)",
+    x = "Longitude",
+    y = "Latitude"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.background = element_rect(fill = "#f8fafc", color = NA),
+    plot.title = element_text(face = "bold", size = 14, margin = margin(b = 5)),
+    plot.subtitle = element_text(color = "gray40", size = 10, margin = margin(b = 15)),
+    legend.position = "bottom"
+  )
+```
+
+## Map 3: Artist Genre Map
+
+This map displays the geographic distribution of artists grouped by their primary musical genre (rock, pop, blues, jazz, or metal), highlighting regional concentrations.
+
+```{r}
+#| message: false
+library(dplyr)
+library(ggplot2)
+library(maps)
+
+artist_coords_genre <- music %>%
+  filter(artist.latitude != 0 | artist.longitude != 0) %>%
+  mutate(
+    genre = case_when(
+      grepl("rock", artist.terms, ignore.case = TRUE)  ~ "rock",
+      grepl("pop", artist.terms, ignore.case = TRUE)   ~ "pop",
+      grepl("blues", artist.terms, ignore.case = TRUE) ~ "blues",
+      grepl("jazz", artist.terms, ignore.case = TRUE)  ~ "jazz",
+      grepl("metal", artist.terms, ignore.case = TRUE) ~ "metal",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  filter(!is.na(genre)) %>%
+  distinct(artist.name, artist.latitude, artist.longitude, genre)
+
+ggplot() +
+  geom_polygon(
+    data = world_map, 
+    aes(x = long, y = lat, group = group), 
+    fill = "#e5e7eb", 
+    color = "#ffffff", 
+    linewidth = 0.1
+  ) +
+  geom_point(
+    data = artist_coords_genre, 
+    aes(x = artist.longitude, y = artist.latitude, color = genre), 
+    alpha = 0.7, 
+    size = 1.2
+  ) +
+  scale_color_manual(
+    values = c(
+      "rock" = "#ef4444",   # Red
+      "pop" = "#3b82f6",    # Blue
+      "blues" = "#f59e0b",  # Orange
+      "jazz" = "#10b981",   # Green
+      "metal" = "#8b5cf6"   # Purple
+    ),
+    name = "Genre"
+  ) +
+  coord_quickmap() +
+  labs(
+    title = "Artist Geographic Distribution by Genre",
+    subtitle = "Artists are heavily concentrated in the US and Europe, with Blues and Jazz showing the strongest clustering in the US",
+    x = "Longitude",
+    y = "Latitude"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.background = element_rect(fill = "#f8fafc", color = NA),
+    plot.title = element_text(face = "bold", size = 14, margin = margin(b = 5)),
+    plot.subtitle = element_text(color = "gray40", size = 10, margin = margin(b = 15)),
+    legend.position = "bottom"
+  )
+```
+
+## Map 4: Artist Release Year Map
+
+This map colors artist locations by their song release year (excluding year 0), illustrating the historical timeline and expansion of geographic data representation.
+
+```{r}
+#| message: false
+library(dplyr)
+library(ggplot2)
+library(maps)
+
+artist_coords_year <- music %>%
+  filter(artist.latitude != 0 | artist.longitude != 0) %>%
+  filter(song.year != 0) %>%
+  distinct(artist.name, artist.latitude, artist.longitude, song.year)
+
+ggplot() +
+  geom_polygon(
+    data = world_map, 
+    aes(x = long, y = lat, group = group), 
+    fill = "#e5e7eb", 
+    color = "#ffffff", 
+    linewidth = 0.1
+  ) +
+  geom_point(
+    data = artist_coords_year, 
+    aes(x = artist.longitude, y = artist.latitude, color = song.year), 
+    alpha = 0.6, 
+    size = 1.2
+  ) +
+  scale_color_viridis_c(option = "plasma", name = "Release Year") +
+  coord_quickmap() +
+  labs(
+    title = "Artist Geographic Distribution by Release Year",
+    subtitle = "Locations of artists with usable coordinates colored by their song's release year (excluding year 0)",
+    x = "Longitude",
+    y = "Latitude"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.background = element_rect(fill = "#f8fafc", color = NA),
+    plot.title = element_text(face = "bold", size = 14, margin = margin(b = 5)),
+    plot.subtitle = element_text(color = "gray40", size = 10, margin = margin(b = 15)),
+    legend.position = "bottom"
+  )
+```
+
+
 
